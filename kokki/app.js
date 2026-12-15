@@ -46,15 +46,20 @@
     return `https://x.com/intent/post?${q}`;
   }
 
+  // 左上のホームボタン（8秒ラボのトップへ戻る）。全画面で同じ位置に出す
+  function HomeButton() {
+    return h("a", { className: "homebtn", href: "../" },
+      h("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
+        h("path", { d: "M12 3 2.5 11.2h2.7V20h5.3v-5.5h3V20h5.3v-8.8h2.7z", fill: "currentColor" })),
+      "ホーム");
+  }
+
   function Title({ best, onStart }) {
     return h("main", { className: "title" },
-      h("div", { className: "hero", "aria-hidden": "true" },
-        h("span", { className: "big8" }, "8"),
-        h("img", { className: "card c1", src: flag("br"), alt: "" }),
-        h("img", { className: "card c2", src: flag("jp"), alt: "" }),
-        h("img", { className: "card c3", src: flag("gb"), alt: "" })),
-      h("p", { className: "brand" }, h("a", { href: "../" }, "8秒ラボ")),
-      h("h1", null, "8秒国旗当て"),
+      h(HomeButton),
+      h("h1", { className: "logo", "aria-label": "8秒国旗当て" },
+        h("img", { className: "mark", src: "../mark.svg", alt: "" }),
+        h("span", { "aria-hidden": "true" }, h("span", { className: "byou" }, "秒"), "国旗当て")),
       h("ul", { className: "guide" },
         h("li", null, "国旗を見逃さないこと。"),
         h("li", null, "8秒以内に、4つから答えを選ぶこと。"),
@@ -129,14 +134,15 @@
     const state = chosen == null ? "" : chosen === question.answer.code ? "ok" : "ng";
     return h("main", { className: `play ${state}` },
       h("header", { className: "bar" },
-        h("span", { className: "tag" }, m.label),
+        h("span", { className: "left" }, h(HomeButton), h("span", { className: "tag" }, m.label)),
         h("span", { className: "streak" }, h("b", null, streak), "問連続")),
       h("div", { className: "flagbox" },
         h("img", { key: question.answer.code, src: flag(question.answer.code), alt: "出題中の国旗" }),
         state === "ok" && h("div", { className: "stamp okst" }, "正解"),
         state === "ng" && h("div", { className: "stamp ngst" }, chosen === "timeout" ? "時間切れ" : "ざんねん")),
       h("div", { className: "timer", "aria-label": `残り${sec}秒` },
-        h("div", { className: `fill ${low}`, style: { width: `${(left / LIMIT) * 100}%` } }),
+        h("div", { className: "track" },
+          h("div", { className: `fill ${low}`, style: { width: `${(left / LIMIT) * 100}%` } })),
         h("span", { className: `sec ${low}` }, sec)),
       h("p", { className: "ask" }, m.ask),
       h("div", { className: "opts" },
@@ -153,7 +159,7 @@
     const score = result.cleared ? `全${result.streak}問クリア！` : `${result.streak}問連続！`;
     const text = `${name} ${score}`;
     return h("main", { className: "over" },
-      h("p", { className: "brand" }, "8秒ラボ・8秒国旗当て"),
+      h(HomeButton),
       h("h1", { className: "result" }, h("span", null, name), " ", h("span", null, score)),
       isNew && h("p", { className: "newbest" }, "自己ベスト更新"),
       h("p", { className: "bestline" }, `${m.label}モードの自己ベスト ${best[mode] || 0}問`),
