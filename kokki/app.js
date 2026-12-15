@@ -7,6 +7,8 @@
   const LIMIT = 8000; // 1問の制限時間（ミリ秒）
   const BEST_KEY = "8byou-kokki-best"; // 自己ベストの保存名（変えると記録が消える）
   const HASHTAGS = "8秒国旗当て,8秒ラボ";
+  // アクセス解析（../ga.js）。読み込めなくてもゲームは動く
+  const track = (name, params) => { try { window.track(name, { game: "kokki", ...params }); } catch {} };
 
   const MODES = {
     normal: { label: "ふつう", sub: "国旗を見て国名を答える", key: "name", ask: "この国旗の国は？" },
@@ -170,7 +172,8 @@
           h("p", null, "正解は ", h("b", null, result.missed[m.key])),
           mode === "hard" && h("small", null, `（${result.missed.name}の首都）`))),
       h("div", { className: "actions" },
-        h("a", { className: "btn x", id: "share-x", href: shareUrl(text), target: "_blank", rel: "noopener noreferrer" }, "Xでシェアする"),
+        h("a", { className: "btn x", id: "share-x", href: shareUrl(text), target: "_blank", rel: "noopener noreferrer",
+          onClick: () => track("share", { mode, streak: result.streak, method: "x" }) }, "Xでシェアする"),
         h("button", { className: "btn", id: "retry", onClick: onRetry }, "もう一回"),
         h("button", { className: "btn ghost", id: "home", onClick: onHome }, "モードを選ぶ")));
   }
@@ -183,8 +186,9 @@
     const [isNew, setIsNew] = useState(false);
     const [round, setRound] = useState(0);
 
-    const start = (id) => { setMode(id); setRound((n) => n + 1); setScreen("play"); };
+    const start = (id) => { track("game_start", { mode: id }); setMode(id); setRound((n) => n + 1); setScreen("play"); };
     const end = useCallback((r) => {
+      track("game_end", { mode, streak: r.streak });
       const updated = r.streak > (best[mode] || 0);
       setResult(r);
       setIsNew(updated);
