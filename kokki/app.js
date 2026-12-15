@@ -1,0 +1,203 @@
+// 8秒国旗当て（React）
+// ビルド不要。JSXの代わりに h(タグ, 属性, 中身...) で書いている。
+// React本体は ../vendor/react.js、国の一覧は countries.js。
+(() => {
+  const { useState, useEffect, useRef, useCallback, createElement: h } = React;
+  const COUNTRIES = window.COUNTRIES;
+  const LIMIT = 8000; // 1問の制限時間（ミリ秒）
+  const BEST_KEY = "8byou-kokki-best"; // 自己ベストの保存名（変えると記録が消える）
+  const HASHTAGS = "8秒国旗当て,8秒ラボ";
+
+  const MODES = {
+    normal: { label: "ふつう", sub: "国旗を見て国名を答える", key: "name", ask: "この国旗の国は？" },
+    hard: { label: "激ムズ", sub: "国旗を見て首都を答える", key: "capital", ask: "この国旗の国の首都は？" },
+  };
+
+  const flag = (code) => `flags/${code}.svg`;
+  const preload = (code) => { new Image().src = flag(code); };
+
+  function shuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function makeQuestion(answer) {
+    const others = shuffle(COUNTRIES.filter((c) => c.code !== answer.code)).slice(0, 3);
+    return { answer, options: shuffle([answer, ...others]) };
+  }
+
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}") || {}; } catch { return {}; }
+  }
+  function saveBest(best) {
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch {}
+  }
+
+  function shareUrl(text) {
+    const q = new URLSearchParams({
+      text: text + "\n",
+      url: new URL("./", location.href).href, // 独自ドメインに変えても自動で合う
+      hashtags: HASHTAGS,
+    });
+    return `https://x.com/intent/post?${q}`;
+  }
+
+  function Title({ best, onStart }) {
+    return h("main", { className: "title" },
+      h("div", { className: "hero", "aria-hidden": "true" },
+        h("span", { className: "big8" }, "8"),
+        h("img", { className: "card c1", src: flag("br"), alt: "" }),
+        h("img", { className: "card c2", src: flag("jp"), alt: "" }),
+        h("img", { className: "card c3", src: flag("gb"), alt: "" })),
+      h("p", { className: "brand" }, h("a", { href: "../" }, "8秒ラボ")),
+      h("h1", null, "8秒国旗当て"),
+      h("ul", { className: "guide" },
+        h("li", null, "国旗を見逃さないこと。"),
+        h("li", null, "8秒以内に、4つから答えを選ぶこと。"),
+        h("li", null, "間違えたら、最初からやり直すこと。"),
+        h("li", null, "連続で正解して、記録をのばすこと。")),
+      h("div", { className: "modes" },
+        Object.entries(MODES).map(([id, m]) =>
+          h("button", { key: id, id: `start-${id}`, className: `mode ${id}`, onClick: () => onStart(id) },
+            h("b", null, m.label),
+            h("span", null, m.sub),
+            h("small", null, `自己ベスト ${best[id] || 0}問`)))));
+  }
+
+  function Play({ mode, onEnd }) {
+    const m = MODES[mode];
+    const deck = useRef(null);
+    if (!deck.current) deck.current = shuffle(COUNTRIES);
+    const [index, setIndex] = useState(0);
+    const [question, setQuestion] = useState(() => makeQuestion(deck.current[0]));
+    const [streak, setStreak] = useState(0);
+    const [left, setLeft] = useState(LIMIT);
+    const [chosen, setChosen] = useState(null); // 選んだ国のcode、または "timeout"
+    const startedAt = useRef(performance.now());
+    const locked = useRef(false); // 回答後の連打を防ぐ
+
+    useEffect(() => {
+      const next = deck.current[index + 1];
+      if (next) preload(next.code);
+    }, [index]);
+
+    const answer = useCallback((code) => {
+      if (locked.current) return;
+      locked.current = true;
+      setChosen(code);
+      if (code === question.answer.code) {
+        const total = streak + 1;
+        setStreak(total);
+        setTimeout(() => {
+          const next = index + 1;
+          if (next >= deck.current.length) {
+            onEnd({ streak: total, cleared: true, missed: null, chose: null });
+            return;
+          }
+          setIndex(next);
+          setQuestion(makeQuestion(deck.current[next]));
+          setChosen(null);
+          setLeft(LIMIT);
+          startedAt.current = performance.now();
+          locked.current = false;
+        }, 450);
+      } else {
+        const chose = COUNTRIES.find((c) => c.code === code) || null;
+        setTimeout(() => onEnd({ streak, cleared: false, missed: question.answer, chose }), 1300);
+      }
+    }, [question, streak, index, onEnd]);
+
+    useEffect(() => {
+      let frame;
+      const tick = () => {
+        if (locked.current) return;
+        const rest = Math.max(0, LIMIT - (performance.now() - startedAt.current));
+        setLeft(rest);
+        if (rest <= 0) { answer("timeout"); return; }
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(frame);
+    }, [question, answer]);
+
+    const sec = Math.ceil(left / 1000);
+    const low = sec <= 3 ? "low" : "";
+    const state = chosen == null ? "" : chosen === question.answer.code ? "ok" : "ng";
+    return h("main", { className: `play ${state}` },
+      h("header", { className: "bar" },
+        h("span", { className: "tag" }, m.label),
+        h("span", { className: "streak" }, h("b", null, streak), "問連続")),
+      h("div", { className: "flagbox" },
+        h("img", { key: question.answer.code, src: flag(question.answer.code), alt: "出題中の国旗" }),
+        state === "ok" && h("div", { className: "stamp okst" }, "正解"),
+        state === "ng" && h("div", { className: "stamp ngst" }, chosen === "timeout" ? "時間切れ" : "ざんねん")),
+      h("div", { className: "timer", "aria-label": `残り${sec}秒` },
+        h("div", { className: `fill ${low}`, style: { width: `${(left / LIMIT) * 100}%` } }),
+        h("span", { className: `sec ${low}` }, sec)),
+      h("p", { className: "ask" }, m.ask),
+      h("div", { className: "opts" },
+        question.options.map((c) => {
+          let cls = "opt";
+          if (chosen != null) cls += c.code === question.answer.code ? " right" : c.code === chosen ? " wrong" : " dim";
+          return h("button", { key: c.code, className: cls, disabled: chosen != null, onClick: () => answer(c.code) }, c[m.key]);
+        })));
+  }
+
+  function Result({ mode, result, best, isNew, onRetry, onHome }) {
+    const m = MODES[mode];
+    const name = mode === "hard" ? "国旗当て（激ムズ）" : "国旗当て";
+    const score = result.cleared ? `全${result.streak}問クリア！` : `${result.streak}問連続！`;
+    const text = `${name} ${score}`;
+    return h("main", { className: "over" },
+      h("p", { className: "brand" }, "8秒ラボ・8秒国旗当て"),
+      h("h1", { className: "result" }, h("span", null, name), " ", h("span", null, score)),
+      isNew && h("p", { className: "newbest" }, "自己ベスト更新"),
+      h("p", { className: "bestline" }, `${m.label}モードの自己ベスト ${best[mode] || 0}問`),
+      result.missed && h("div", { className: "missed" },
+        h("img", { src: flag(result.missed.code), alt: `${result.missed.name}の国旗` }),
+        h("div", null,
+          h("small", null, result.chose ? `${result.chose[m.key]} を選びました` : "時間切れでした"),
+          h("p", null, "正解は ", h("b", null, result.missed[m.key])),
+          mode === "hard" && h("small", null, `（${result.missed.name}の首都）`))),
+      h("div", { className: "actions" },
+        h("a", { className: "btn x", id: "share-x", href: shareUrl(text), target: "_blank", rel: "noopener noreferrer" }, "Xでシェアする"),
+        h("button", { className: "btn", id: "retry", onClick: onRetry }, "もう一回"),
+        h("button", { className: "btn ghost", id: "home", onClick: onHome }, "モードを選ぶ")));
+  }
+
+  function App() {
+    const [screen, setScreen] = useState("title");
+    const [mode, setMode] = useState("normal");
+    const [result, setResult] = useState(null);
+    const [best, setBest] = useState(loadBest);
+    const [isNew, setIsNew] = useState(false);
+    const [round, setRound] = useState(0);
+
+    const start = (id) => { setMode(id); setRound((n) => n + 1); setScreen("play"); };
+    const end = useCallback((r) => {
+      const updated = r.streak > (best[mode] || 0);
+      setResult(r);
+      setIsNew(updated);
+      if (updated) {
+        const next = { ...best, [mode]: r.streak };
+        saveBest(next);
+        setBest(next);
+      }
+      setScreen("over");
+    }, [mode, best]);
+
+    return h(React.Fragment, null,
+      screen === "title" && h(Title, { best, onStart: start }),
+      screen === "play" && h(Play, { key: round, mode, onEnd: end }),
+      screen === "over" && h(Result, { mode, result, best, isNew, onRetry: () => start(mode), onHome: () => setScreen("title") }),
+      h("footer", null, "国旗画像：",
+        h("a", { href: "https://github.com/lipis/flag-icons", target: "_blank", rel: "noopener noreferrer" }, "flag-icons"),
+        "（MITライセンス）"));
+  }
+
+  ReactDOMClient.createRoot(document.getElementById("root")).render(h(App));
+})();
