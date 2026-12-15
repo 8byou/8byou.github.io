@@ -206,7 +206,8 @@
       screen === "over" && h(Result, { mode, result, best, isNew, onRetry: () => start(mode), onHome: () => setScreen("title") }),
       h("footer", null, "国旗画像：",
         h("a", { href: "https://github.com/lipis/flag-icons", target: "_blank", rel: "noopener noreferrer" }, "flag-icons"),
-        "（MITライセンス）"));
+        "（MITライセンス）",
+        h("br"), h("a", { href: "../privacy/" }, "プライバシーポリシー")));
   }
 
   ReactDOMClient.createRoot(document.getElementById("root")).render(h(App));

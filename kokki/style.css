@@ -77,3 +77,11 @@ footer a{color:inherit}
 .homebtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgb(0 0 0/.25)}
 .left{display:flex;align-items:center;gap:10px}
 .over{justify-content:flex-start}
+/* 文章のページ（プライバシーポリシーなど） */
+.pagetitle{font-size:clamp(26px,7.6vw,38px);line-height:1.2}
+.doc{background:var(--card);color:var(--cardink);border-radius:16px;padding:18px;line-height:1.8;overflow-wrap:anywhere}
+.doc h2{font:800 20px/1.4 "M PLUS Rounded 1c",sans-serif;margin:28px 0 6px}
+.doc p{margin:0 0 10px}
+.doc ul{margin:0 0 10px;padding-left:1.3em}
+.doc a{color:#0a4fd0}
+.doc .date{margin:28px 0 0;font-size:14px;opacity:.8}
