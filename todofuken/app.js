@@ -155,7 +155,7 @@
   }
 
   // 解説ページがある都道府県（ページを足したら、ここにも足す）
-  const PAGES = { "和歌山県": "wakayama" };
+  const PAGES = { "滋賀県": "shiga", "京都府": "kyoto", "大阪府": "osaka", "兵庫県": "hyogo", "奈良県": "nara", "和歌山県": "wakayama" };
 
   function Result({ mode, result, best, isNew, onRetry, onHome }) {
     const m = MODES[mode];

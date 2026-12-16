@@ -21,3 +21,4 @@ html{scroll-behavior:smooth}
 .actions{margin-top:8px}
 footer{line-height:1.9}
 .katachi h2,.catch,.tip{word-break:auto-phrase;text-wrap:balance}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:10px}
