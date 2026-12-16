@@ -1,0 +1,23 @@
+/* 都道府県の解説ページ（todofuken/wakayama/ など）だけの追加分 */
+html{scroll-behavior:smooth}
+.map{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 8px 0 rgb(0 0 0/.2);margin-bottom:8px}
+.map svg{display:block;width:100%;max-height:440px}
+.map text{font:800 14px "M PLUS Rounded 1c",sans-serif;text-anchor:middle;fill:#17171a}
+.map p{margin:10px 0 0;font-size:14px;line-height:1.7}
+.map p b{font-size:17px}
+.katachi{background:var(--bg2);color:#fff;border-radius:16px;padding:16px 18px;line-height:1.8}
+.katachi h2{margin:0 0 6px;color:var(--sun);font:800 21px/1.4 "M PLUS Rounded 1c",sans-serif}
+.katachi p{margin:0 0 8px}
+.katachi .tip{margin:12px 0 0;color:var(--sun);font-weight:700}
+.midashi{margin:14px 0 0;font:800 28px/1.2 "M PLUS Rounded 1c",sans-serif}
+.meibutsu{background:var(--card);border-radius:16px;padding:16px 18px;line-height:1.8;box-shadow:0 5px 0 rgb(0 0 0/.2);scroll-margin-top:12px}
+.meibutsu h2{display:flex;align-items:center;gap:10px;margin:0;font:800 24px/1.25 "M PLUS Rounded 1c",sans-serif}
+.meibutsu h2 i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bg2);color:var(--sun);font-style:normal;font-size:20px}
+.meibutsu h2 small{display:block;font:500 13px/1.3 "Zen Kaku Gothic New",sans-serif;opacity:.75}
+.meibutsu p{margin:6px 0 0}
+.meibutsu .catch{margin-top:10px;font-weight:700;font-size:18px;line-height:1.5}
+.meibutsu .where{font-size:14px;opacity:.75}
+.meibutsu .where::before{content:"場所："}
+.actions{margin-top:8px}
+footer{line-height:1.9}
+.katachi h2,.catch,.tip{word-break:auto-phrase;text-wrap:balance}

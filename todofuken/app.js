@@ -154,6 +154,9 @@
         })));
   }
 
+  // 解説ページがある都道府県（ページを足したら、ここにも足す）
+  const PAGES = { "和歌山県": "wakayama" };
+
   function Result({ mode, result, best, isNew, onRetry, onHome }) {
     const m = MODES[mode];
     const name = mode === "hard" ? "都道府県当て（激ムズ）" : "都道府県当て";
@@ -170,6 +173,7 @@
           h("small", null, result.chose ? `${result.chose} を選びました` : "時間切れでした"),
           h("p", null, "正解は ", h("b", null, result.missed.name)),
           mode === "hard" && h("small", null, result.hints.map((x, i) => h("span", { key: x }, (i ? "・" : "") + x))))),
+      result.missed && PAGES[result.missed.name] && h("a", { className: "btn", id: "learn", href: `${PAGES[result.missed.name]}/` }, `${result.missed.name}をもっと知る`),
       h("div", { className: "actions" },
         h("a", { className: "btn x", id: "share-x", href: shareUrl(text), target: "_blank", rel: "noopener noreferrer",
           onClick: () => track("share", { mode, streak: result.streak, method: "x" }) }, "Xでシェアする"),
