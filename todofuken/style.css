@@ -1,0 +1,7 @@
+/* 共通の見た目は ../kokki/style.css。ここは都道府県当てだけの追加分 */
+.logo .name{font-size:.62em}
+.shape{display:block;width:100%;aspect-ratio:4/3;color:var(--ink)}
+.hints{list-style:none;margin:0;padding:0;aspect-ratio:4/3;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hints li{background:var(--bg2);color:var(--sun);border-radius:12px;padding:12px 8px;text-align:center;font:800 clamp(22px,6.6vw,32px)/1.25 "M PLUS Rounded 1c",sans-serif}
+.missed .shape{width:110px;flex:none}
+.missed small span{display:inline-block}
