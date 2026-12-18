@@ -62,11 +62,11 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
-  async function drawCard({ img, caption, empty, seconds, credit }) {
+  async function drawCard({ img, caption, empty, seconds, credit, isArt }) {
     try {
       await Promise.all([
         document.fonts.load(`800 80px "M PLUS Rounded 1c"`, caption + "#8秒大喜利ラボ"),
-        document.fonts.load(`500 40px "M PLUS Rounded 1c"`, "回答時間0123456789.秒何も出ず写真:"),
+        document.fonts.load(`500 40px "M PLUS Rounded 1c"`, "回答時間0123456789.秒何も出ず写真作:" + credit),
       ]);
     } catch {}
     const c = document.createElement("canvas");
@@ -82,7 +82,7 @@
     const s = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
     const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
     ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
-    const cr = `写真: ${credit}`;
+    const cr = `${isArt ? "作" : "写真"}: ${credit}`;
     ctx.font = `500 22px ${FONT}`;
     ctx.textAlign = "right";
     const cw = ctx.measureText(cr).width;
@@ -133,7 +133,7 @@
   }
 
   // タイトルに重ねて見せる3枚（なければ一覧の先頭から）
-  const HERO = ["fox", "otters", "duck"].map((id) => PHOTOS.find((p) => p.id === id)).filter(Boolean)
+  const HERO = ["fox", "stare", "duck"].map((id) => PHOTOS.find((p) => p.id === id)).filter(Boolean)
     .concat(PHOTOS).filter((p, i, a) => a.indexOf(p) === i).slice(0, 3);
 
   function Title({ onStart }) {
@@ -147,7 +147,7 @@
       // 「はじめる」は、スマホで下に動かさなくても見える位置に置く
       h("button", { className: "go", id: "start", onClick: onStart }, "はじめる"),
       h("ul", { className: "guide" },
-        h("li", null, "写真が出たら、8秒で一言。"),
+        h("li", null, "写真や絵が出たら、8秒で一言。"),
         h("li", null, "点数なし。おもしろければ勝ち。"),
         h("li", null, "あせった一言ほど、おもしろい。"),
         h("li", null, "できた画像はXに投稿できる。")),
@@ -223,7 +223,7 @@
         h("input", {
           ref: inputRef, id: "line", type: "text", readOnly: phase !== "play",
           enterKeyHint: "done", autoComplete: "off", "aria-label": "写真への一言",
-          placeholder: phase === "ready" ? "ここに一言" : "この写真に一言！",
+          placeholder: phase === "ready" ? "ここに一言" : "これに一言！",
           value: text,
           onChange: (e) => setText(e.target.value),
           onCompositionStart: () => { composing.current = true; },
@@ -262,7 +262,7 @@
       (async () => {
         try {
           const img = await loadImg(photoSrc(photo));
-          const c = await drawCard({ img, caption, empty, seconds: result.seconds, credit: photo.credit });
+          const c = await drawCard({ img, caption, empty, seconds: result.seconds, credit: photo.credit, isArt: photo.org === "met" });
           c.toBlob((b) => {
             if (dead || !b) return;
             fileRef.current = new File([b], "8秒大喜利.png", { type: "image/png" });
@@ -315,7 +315,7 @@
           onClick: () => track("share", { method: "x" }) }, "Xに投稿する"),
         msg && h("p", { className: "msg", role: "status" }, msg),
         h("p", { className: "hint" }, canShareFile(fileRef.current) ? "「Xに投稿する」では画像が付かないので、保存した画像を添付してください。" : "Xには画像を自動で付けられません。保存した画像を、投稿画面で添付してください。"),
-        h("button", { className: "btn next", id: "next", onClick: onNext }, "次の写真へ"),
+        h("button", { className: "btn next", id: "next", onClick: onNext }, "次の1枚へ"),
         h("button", { className: "btn ghost", id: "home", onClick: onHome }, "最初の画面へ")));
   }
 
@@ -352,9 +352,10 @@
       screen === "result" && h(Result, { key: round, photo, result, onNext: next, onHome: () => setScreen("title") }),
       screen !== "play" && h("footer", null,
         screen !== "title" && h("p", null,
-          "写真：", photo.org === "ars" ? "米国農務省 農業研究局（USDA ARS）" : "米国魚類野生生物局（USFWS）",
-          "のパブリックドメイン写真（", h("a", { href: photo.page, target: "_blank", rel: "noopener noreferrer" }, "この写真の出典"), "）"),
-        h("p", null, h("a", { href: "credits.html" }, "写真の出典一覧"), "　", h("a", { href: "../privacy/" }, "プライバシーポリシー"))));
+          photo.org === "met" ? "絵：メトロポリタン美術館のパブリックドメイン作品（"
+            : ["写真：", photo.org === "ars" ? "米国農務省 農業研究局（USDA ARS）" : "米国魚類野生生物局（USFWS）", "のパブリックドメイン写真（"],
+          h("a", { href: photo.page, target: "_blank", rel: "noopener noreferrer" }, "出典"), "）"),
+        h("p", null, h("a", { href: "credits.html" }, "写真と絵の出典一覧"), "　", h("a", { href: "../privacy/" }, "プライバシーポリシー"))));
   }
 
   ReactDOMClient.createRoot(document.getElementById("root")).render(h(App));
