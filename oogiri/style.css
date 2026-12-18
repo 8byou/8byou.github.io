@@ -1,15 +1,15 @@
 /* 共通の見た目は ../kokki/style.css。ここは8秒大喜利だけの追加分 */
 .logo .name{font-size:.8em}
 /* タイトル画面は、スマホで説明の最後まで下に動かさずに見えるよう小さめにする */
-.title .logo{font-size:40px;gap:8px;margin:0}
-.title .logo .mark{width:auto;height:104px}
-.title .logo .byou{margin-bottom:6px}
+.title .logo{font-size:40px;gap:12px;margin:0;align-items:center}
+.title .logo .mark{width:auto;height:118px}
+.title .logo .byou{font-size:1.5em;margin-bottom:4px}
 .title .guide{font-size:15px;padding:10px 14px 10px 30px}
-.hero{position:relative;height:clamp(130px,36vw,190px)}
-.hero .card{position:absolute;width:44%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:5px solid var(--card);box-shadow:0 10px 24px rgb(0 0 0/.25)}
-.hero .c1{left:3%;top:26%;transform:rotate(-8deg)}
-.hero .c2{left:26%;top:2%;transform:rotate(3deg);z-index:2}
-.hero .c3{right:3%;top:32%;transform:rotate(9deg)}
+.hero{position:relative;height:clamp(140px,calc(36vw + 18px),200px)}
+.hero .card{position:absolute;width:40%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:5px solid var(--card);box-shadow:0 10px 24px rgb(0 0 0/.25)}
+.hero .c1{left:4%;top:18%;transform:rotate(-8deg)}
+.hero .c2{left:30%;top:2%;transform:rotate(3deg);z-index:2}
+.hero .c3{right:4%;top:20%;transform:rotate(9deg)}
 .go{background:var(--bg2);color:var(--sun);font:800 24px/1 "M PLUS Rounded 1c",sans-serif;min-height:64px;box-shadow:0 5px 0 rgb(0 0 0/.25)}
 .go:active,.done:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgb(0 0 0/.25)}
 .note,.hint,.count{margin:0;font-size:13px;opacity:.85}
