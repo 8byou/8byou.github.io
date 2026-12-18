@@ -210,7 +210,8 @@
       h("footer", null, "形は",
         h("a", { href: "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html", target: "_blank", rel: "noopener noreferrer" }, "国土数値情報（行政区域データ）"),
         "（国土交通省）を加工して作成。遠くの離島は省いています。",
-        h("br"), h("a", { href: "../privacy/" }, "プライバシーポリシー")));
+        h("br"), h("a", { href: "shiru/" }, "47都道府県を知る（形と名物の一覧）"),
+        "　", h("a", { href: "../privacy/" }, "プライバシーポリシー")));
   }
 
   ReactDOMClient.createRoot(document.getElementById("root")).render(h(App));
