@@ -180,7 +180,8 @@
     const start = () => {
       const el = inputRef.current;
       el.readOnly = false;
-      el.focus();
+      el.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
       startRef.current = performance.now();
       setPhase("play");
     };
@@ -203,8 +204,13 @@
     const low = phase === "play" && secs <= 3;
     const len = Array.from(text).length;
     const blank = !text.trim();
+    // キーボードが出ても写真が見えるよう、画面の高さに収める（style.css の .play）
     return h("main", { className: `play ${phase} ${timedOut ? "ng" : ""}` },
-      h(HomeButton),
+      h("div", { className: "playbar" },
+        h(HomeButton),
+        h("div", { className: "timer", "aria-label": `残り${secs}秒` },
+          h("div", { className: "track" }, h("div", { className: `fill ${low ? "low" : ""}`, style: { width: `${(left / LIMIT) * 100}%` } })),
+          h("div", { className: `sec ${low ? "low" : ""}` }, secs))),
       h("div", { className: "photo" },
         h("img", { src: photoSrc(photo), alt: phase === "ready" ? "" : photo.alt }),
         phase === "ready" && h("button", { className: "cover", id: "open", onClick: start },
@@ -212,9 +218,6 @@
           h("span", null, "タップでお題オープン"),
           h("small", null, "開いたら、すぐ8秒スタート")),
         phase === "end" && h("div", { className: `stamp ${timedOut ? "ngst" : "okst"}` }, timedOut ? "時間切れ" : "そこまで")),
-      h("div", { className: "timer", "aria-label": `残り${secs}秒` },
-        h("div", { className: "track" }, h("div", { className: `fill ${low ? "low" : ""}`, style: { width: `${(left / LIMIT) * 100}%` } })),
-        h("div", { className: `sec ${low ? "low" : ""}` }, secs)),
       h("form", { className: "answer", onSubmit: (e) => { e.preventDefault(); if (phase === "play" && !composing.current && !blank) finish(false); } },
         h("input", {
           ref: inputRef, id: "line", type: "text", readOnly: phase !== "play",
@@ -228,7 +231,7 @@
           onKeyDown: (e) => { if (e.key === "Enter" && (composing.current || e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault(); },
         }),
         h("button", { className: "done", id: "submit", type: "submit", disabled: phase !== "play" || blank }, "決定")),
-      h("p", { className: `count ${len > MAX ? "over" : ""}` }, `${len}/${MAX}文字`, len > MAX ? "（はみ出た分はカットされます）" : ""));
+      len > 20 && h("p", { className: `count ${len > MAX ? "over" : ""}` }, `${len}/${MAX}文字`, len > MAX ? "（はみ出た分はカットされます）" : ""));
   }
 
   // スマホは共有メニュー（「画像を保存」がある）、それ以外はダウンロードで保存する
@@ -328,7 +331,7 @@
       screen === "title" && h(Title, { onStart: play }),
       screen === "play" && h(Play, { key: round, photo, onDone: done }),
       screen === "result" && h(Result, { key: round, photo, result, onNext: next, onHome: () => setScreen("title") }),
-      h("footer", null,
+      screen !== "play" && h("footer", null,
         screen !== "title" && h("p", null,
           "写真：", photo.org === "ars" ? "米国農務省 農業研究局（USDA ARS）" : "米国魚類野生生物局（USFWS）",
           "のパブリックドメイン写真（", h("a", { href: photo.page, target: "_blank", rel: "noopener noreferrer" }, "この写真の出典"), "）"),
