@@ -234,10 +234,19 @@
       len > 20 && h("p", { className: `count ${len > MAX ? "over" : ""}` }, `${len}/${MAX}文字`, len > MAX ? "（はみ出た分はカットされます）" : ""));
   }
 
-  // スマホは共有メニュー（「画像を保存」がある）、それ以外はダウンロードで保存する
+  // 保存: iPhone・iPadは共有メニュー（「画像を保存」がある）。Androidやパソコンはダウンロード
+  // 共有: スマホなら共有メニューで、Xなどに画像つきで送れる
   const isTouch = () => matchMedia("(pointer: coarse)").matches;
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function canShareFile(file) {
     try { return isTouch() && !!navigator.canShare && navigator.canShare({ files: [file] }); } catch { return false; }
+  }
+
+  // キーボードが出たり候補の列が増えたりしたら、見えている高さを --vh に入れる（.play の高さに使う）
+  if (window.visualViewport) {
+    const fit = () => document.documentElement.style.setProperty("--vh", `${Math.round(visualViewport.height)}px`);
+    visualViewport.addEventListener("resize", fit);
+    fit();
   }
 
   function Result({ photo, result, onNext, onHome }) {
@@ -264,12 +273,14 @@
       return () => { dead = true; if (made) URL.revokeObjectURL(made); };
     }, []);
 
+    const post = `${empty ? "8秒で何も出なかった" : `「${caption}」`}\n#8秒大喜利`;
+    const share = `https://x.com/intent/post?${new URLSearchParams({ text: post, url: PAGE_URL })}`;
     const save = async () => {
       const f = fileRef.current;
       if (!f) return;
       setMsg("");
       track("share", { method: "save" });
-      if (canShareFile(f)) {
+      if (isIOS() && canShareFile(f)) {
         try { await navigator.share({ files: [f] }); return; }
         catch (e) { if (e && e.name === "AbortError") return; }
       }
@@ -279,11 +290,17 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setMsg("保存しました。うまくいかないときは、画像を長押しして保存してください。");
+      setMsg("保存しました（スマホでは「ダウンロード」に入ります）。うまくいかないときは、画像を長押しして保存してください。");
+    };
+    const shareImage = async () => {
+      const f = fileRef.current;
+      if (!f) return;
+      setMsg("");
+      track("share", { method: "share_sheet" });
+      try { await navigator.share({ files: [f], text: post }); }
+      catch (e) { if (!e || e.name !== "AbortError") setMsg("共有できませんでした。画像を保存して、投稿画面で添付してください。"); }
     };
 
-    const post = `${empty ? "8秒で何も出なかった" : `「${caption}」`}\n#8秒大喜利`;
-    const share = `https://x.com/intent/post?${new URLSearchParams({ text: post, url: PAGE_URL })}`;
 
     return h("main", { className: "over" },
       h(HomeButton),
@@ -292,10 +309,11 @@
         url ? h("img", { src: url, alt: `写真と「${caption}」の一言を合わせた画像` }) : h("div", { className: "wait" }, "画像を作っています…")),
       h("div", { className: "actions" },
         h("button", { className: "btn", id: "save", onClick: save, disabled: !url }, "画像を保存"),
+        url && canShareFile(fileRef.current) && h("button", { className: "btn", id: "share-img", onClick: shareImage }, "画像つきで共有（Xなど）"),
         h("a", { className: "btn x", id: "share-x", href: share, target: "_blank", rel: "noopener noreferrer",
           onClick: () => track("share", { method: "x" }) }, "Xに投稿する"),
         msg && h("p", { className: "msg", role: "status" }, msg),
-        h("p", { className: "hint" }, "Xには画像を自動で付けられません。保存した画像を、投稿画面で添付してください。"),
+        h("p", { className: "hint" }, canShareFile(fileRef.current) ? "「Xに投稿する」では画像が付かないので、保存した画像を添付してください。" : "Xには画像を自動で付けられません。保存した画像を、投稿画面で添付してください。"),
         h("button", { className: "btn next", id: "next", onClick: onNext }, "次の写真へ"),
         h("button", { className: "btn ghost", id: "home", onClick: onHome }, "最初の画面へ")));
   }

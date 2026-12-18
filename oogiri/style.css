@@ -9,7 +9,7 @@
 .go:active,.done:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgb(0 0 0/.25)}
 .note,.hint,.count{margin:0;font-size:13px;opacity:.85}
 /* 遊ぶ画面は、見えている高さ（キーボードが出たら、その上だけ）に収める */
-.play{gap:8px;height:calc(100vh - 28px);height:calc(100dvh - 28px);min-height:300px}
+.play{gap:8px;height:calc(100vh - 28px);height:calc(var(--vh,100dvh) - 28px);min-height:300px}
 .playbar{display:flex;gap:8px;align-items:center}
 .playbar .homebtn{flex:none}
 .playbar .timer{flex:1}
