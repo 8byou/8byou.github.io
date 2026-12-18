@@ -1,0 +1,86 @@
+/* 共通の見た目は ../kokki/style.css。ここは8秒アニメ台詞当てだけの追加分 */
+.logo .name{font-size:.62em}
+.title .logo{font-size:40px;gap:12px;margin:0;align-items:center}
+.title .logo .mark{width:auto;height:118px}
+.title .logo .byou{font-size:1.5em;margin-bottom:4px}
+.title .guide{font-size:15px;padding:10px 14px 10px 30px}
+.go{background:var(--bg2);color:var(--sun);font:800 24px/1 "M PLUS Rounded 1c",sans-serif;min-height:64px;box-shadow:0 5px 0 rgb(0 0 0/.25)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 rgb(0 0 0/.25)}
+/* 台詞の吹き出し（左上にしっぽ） */
+.bubble{position:relative;background:var(--card);color:var(--cardink);border:4px solid var(--ink);border-radius:22px;padding:16px 18px;box-shadow:0 6px 0 rgb(0 0 0/.2);margin-top:14px}
+.bubble::before,.bubble::after{content:"";position:absolute;left:34px;border:solid transparent}
+.bubble::before{top:-22px;border-width:0 12px 22px 12px;border-bottom-color:var(--ink)}
+.bubble::after{top:-15px;left:39px;border-width:0 7px 15px 7px;border-bottom-color:var(--card)}
+.bubble p{margin:0;font:800 clamp(20px,5.6vw,26px)/1.45 "M PLUS Rounded 1c",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+.bubble small{display:block;margin-top:6px;font-weight:700;opacity:.7}
+.bubble.hero{align-self:flex-start;font:800 26px/1.3 "M PLUS Rounded 1c",sans-serif;transform:rotate(-2deg);margin:12px 0 4px 8px}
+.blank{display:inline-block;background:var(--sun);border-radius:8px;padding:0 6px;margin:0 2px;box-shadow:inset 0 0 0 2px var(--ink)}
+/* 遊ぶ画面 */
+.play{gap:10px}
+.count{font-weight:700;font-size:18px}
+.count b{font:800 30px/1 "M PLUS Rounded 1c",sans-serif}
+.play .bar{align-items:center;gap:10px}
+.head{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.head .count{margin:0;display:flex;gap:10px;align-items:center}
+.ring,.play .bar .stamp{flex:none}
+.ring{position:relative;width:96px;height:96px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:var(--bg2)}
+.ring .fg{stroke:var(--sun);stroke-linecap:round}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 34px/1 "M PLUS Rounded 1c",sans-serif}
+.ring.low .fg{stroke:var(--coral)}
+.ring.low b{color:#b3261e}
+.ring circle.bg{fill:var(--card);stroke:var(--bg2)}
+.play .bar .stamp{position:static;transform:rotate(-8deg);width:112px;padding:10px 0;text-align:center;font-size:22px;margin:23px 0}
+.play .opt{font-size:16px;padding:8px 6px}
+.opt small{display:block;font-size:12px;font-weight:500;opacity:.7;margin-top:2px}
+.play.ng .bubble{animation:shake .35s}
+.reveal{background:var(--bg2);color:#fff;border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.reveal p{margin:0}
+.reveal .full{font-weight:700;color:var(--sun)}
+.reveal .next{margin-top:6px}
+.btn.next{background:var(--sun);color:var(--ink)}
+.reveal .btn.next{min-height:48px}
+/* 結果 */
+.rank{margin:0;font:800 clamp(20px,5.6vw,26px)/1.4 "M PLUS Rounded 1c",sans-serif;background:var(--card);border:4px solid var(--ink);border-radius:18px;padding:10px 14px}
+.namebox{display:grid;gap:4px;font-weight:700;font-size:14px}
+.namebox input{font:700 18px/1.3 "Zen Kaku Gothic New",sans-serif;padding:12px 14px;min-height:52px;border-radius:14px;border:0;background:var(--card);color:var(--cardink);box-shadow:inset 0 0 0 3px var(--ink)}
+.namebox input::placeholder{color:#8a8a8a}
+.made{display:flex;justify-content:center}
+.made img{display:block;max-width:100%;max-height:52vh;max-height:52dvh;width:auto;height:auto;border-radius:12px;box-shadow:0 6px 0 rgb(0 0 0/.2)}
+.wait{aspect-ratio:4/5;display:grid;place-items:center;font-weight:700;width:100%}
+.btn:disabled{opacity:.6}
+.over .actions .btn.next{background:var(--bg2);color:var(--sun)}
+.msg{margin:0;font-weight:700}
+.hint{margin:0;font-size:13px;opacity:.85}
+.listhead{margin:10px 0 0;font:800 22px/1.3 "M PLUS Rounded 1c",sans-serif}
+.answers{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.answers li{display:flex;gap:10px;align-items:flex-start;background:var(--card);color:var(--cardink);border-radius:14px;padding:10px 12px}
+.answers b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--ok)}
+.answers li.ng b{background:var(--coral)}
+.answers p{margin:0;font-weight:700}
+.answers small{display:block;font-size:13px;opacity:.75}
+.answers .yours{opacity:1;color:#b3261e}
+footer p{margin:4px 0}
+/* スマホで下に動かさずに「はじめる」「次へ」「Xで共有する」が見えるよう詰める（2026-12-19） */
+.title{gap:10px}
+.title .logo .mark{height:96px}
+.title .logo{font-size:34px}
+.bubble.hero{font-size:22px;margin:8px 0 0 8px;padding:10px 14px}
+.title .go{min-height:58px}
+.play{gap:8px}
+.play .bubble{margin-top:12px;padding:12px 14px}
+.play .bubble p{font-size:clamp(18px,5vw,24px);line-height:1.4}
+.play .opt{min-height:54px}
+.play.ok .ask,.play.ng .ask{display:none}
+.reveal{padding:10px 12px;gap:2px;font-size:15px}
+.reveal .next{margin-top:4px}
+.ring{width:84px;height:84px}
+.play .bar .stamp{margin:18px 0}
+.made img{max-height:40vh;max-height:40dvh}
+.over{gap:10px}
+.over .result{font-size:clamp(26px,7.6vw,34px)}
+.rank{font-size:clamp(16px,4.6vw,20px);padding:8px 12px;border-width:3px}
+.made img{max-height:34vh;max-height:34dvh}
+.wait{height:34vh;height:34dvh;width:auto;aspect-ratio:4/5;background:rgb(255 255 255/.5);border-radius:12px}
