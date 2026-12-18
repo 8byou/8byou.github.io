@@ -144,12 +144,13 @@
         h("span", { "aria-hidden": "true" }, h("span", { className: "byou" }, "秒"), h("span", { className: "name" }, "大喜利"))),
       h("div", { className: "hero", "aria-hidden": "true" },
         HERO.map((p, i) => h("img", { key: p.id, className: `card c${i + 1}`, src: photoSrc(p), alt: "" }))),
+      // 「はじめる」は、スマホで下に動かさなくても見える位置に置く
+      h("button", { className: "go", id: "start", onClick: onStart }, "はじめる"),
       h("ul", { className: "guide" },
         h("li", null, "写真が出たら、8秒で一言を打つこと。"),
         h("li", null, "点数はつかない。おもしろければ勝ち。"),
         h("li", null, "あせった一言ほど、だいたいおもしろい。"),
         h("li", null, "できた画像は保存して、Xに投稿できる。")),
-      h("button", { className: "go", id: "start", onClick: onStart }, "はじめる"),
       h("p", { className: "note" }, "打った言葉はどこにも送られず、保存もされません。画像はこの端末の中だけで作られます。"));
   }
 

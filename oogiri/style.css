@@ -1,6 +1,6 @@
 /* 共通の見た目は ../kokki/style.css。ここは8秒大喜利だけの追加分 */
 .logo .name{font-size:.8em}
-.hero{position:relative;height:clamp(170px,46vw,230px)}
+.hero{position:relative;height:clamp(150px,40vw,210px)}
 .hero .card{position:absolute;width:44%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:5px solid var(--card);box-shadow:0 10px 24px rgb(0 0 0/.25)}
 .hero .c1{left:3%;top:26%;transform:rotate(-8deg)}
 .hero .c2{left:26%;top:2%;transform:rotate(3deg);z-index:2}
